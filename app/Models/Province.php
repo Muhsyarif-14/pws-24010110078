@@ -9,5 +9,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['code', 'name'])]
 class Province extends Model
 {
-    use SoftDeletes; // Remove this line and its import if your table doesn't use deleted_at
+    use SoftDeletes;
+
+    public function cities()
+    {
+        return $this->hasMany(City::class);
+    }
 }
