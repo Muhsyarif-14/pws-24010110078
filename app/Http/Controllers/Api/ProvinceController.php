@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ProvinceResource;
 use App\Models\Province;
 use App\Http\Requests\ProvinceRequest;
+use Illuminate\Http\Request;
 
 class ProvinceController extends Controller
 {
@@ -14,7 +15,9 @@ class ProvinceController extends Controller
      */
     public function index()
     {
-        return ProvinceResource::collection(Province::orderBy('code')->paginate(10));
+        return ProvinceResource::collection(
+            Province::orderBy('code')->paginate(10)
+        );
     }
 
     /**
@@ -23,6 +26,7 @@ class ProvinceController extends Controller
     public function store(ProvinceRequest $request)
     {
         $province = Province::create($request->validated());
+
         return new ProvinceResource($province);
     }
 
@@ -37,9 +41,11 @@ class ProvinceController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Province $province)
+    public function update(ProvinceRequest $request, Province $province)
     {
-        //
+        $province->update($request->validated());
+
+        return new ProvinceResource($province);
     }
 
     /**
@@ -47,6 +53,14 @@ class ProvinceController extends Controller
      */
     public function destroy(Province $province)
     {
-        //
+        if ($province->cities()->exists()) {
+            return response()->json([
+                'message' => 'Province still has cities.'
+            ], 409);
+        }
+
+        $province->delete();
+
+        return response()->noContent();
     }
 }

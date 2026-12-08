@@ -102,6 +102,12 @@ class CityController extends Controller
     {
         $city = City::findOrFail($id);
 
+        if ($city->districts()->exists()) {
+            return response()->json([
+                'message' => 'City still has districts.'
+            ], 409);
+        }
+
         $city->delete();
 
         return response()->noContent();
