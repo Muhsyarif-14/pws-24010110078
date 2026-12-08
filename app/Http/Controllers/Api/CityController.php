@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\City;
+use App\Models\Province;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CityController extends Controller
 {
@@ -12,7 +15,21 @@ class CityController extends Controller
      */
     public function index()
     {
-        //
+        return City::with('province')
+            ->orderBy('code')
+            ->paginate(10);
+    }
+
+    /**
+     * Display cities by province.
+     */
+    public function byProvince(string $province)
+    {
+        $province = Province::findOrFail($province);
+
+        return $province->cities()
+            ->orderBy('code')
+            ->paginate(10);
     }
 
     /**
@@ -20,7 +37,21 @@ class CityController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'province_id' => [
+                'required',
+                'integer',
+                Rule::exists('provinces', 'id')->whereNull('deleted_at')
+            ],
+            'code' => 'required|string|max:10|unique:cities,code',
+            'name' => 'required|string|max:100',
+        ]);
+
+        $city = City::create($validated);
+
+        return response()->json([
+            'data' => $city->load('province')
+        ], 201);
     }
 
     /**
@@ -28,7 +59,11 @@ class CityController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $city = City::with('province')->findOrFail($id);
+
+        return response()->json([
+            'data' => $city
+        ]);
     }
 
     /**
@@ -36,7 +71,28 @@ class CityController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $city = City::findOrFail($id);
+
+        $validated = $request->validate([
+            'province_id' => [
+                'required',
+                'integer',
+                Rule::exists('provinces', 'id')->whereNull('deleted_at')
+            ],
+            'code' => [
+                'required',
+                'string',
+                'max:10',
+                Rule::unique('cities', 'code')->ignore($city->id)
+            ],
+            'name' => 'required|string|max:100',
+        ]);
+
+        $city->update($validated);
+
+        return response()->json([
+            'data' => $city->load('province')
+        ]);
     }
 
     /**
@@ -44,6 +100,10 @@ class CityController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $city = City::findOrFail($id);
+
+        $city->delete();
+
+        return response()->noContent();
     }
 }
