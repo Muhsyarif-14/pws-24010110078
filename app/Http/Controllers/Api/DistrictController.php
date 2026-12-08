@@ -73,19 +73,27 @@ class DistrictController extends Controller
     {
         $district = District::findOrFail($id);
 
+        $required = $request->isMethod('patch')
+            ? 'sometimes|required'
+            : 'required';
+
         $validated = $request->validate([
             'city_id' => [
-                'required',
+                $required,
                 'integer',
                 Rule::exists('cities', 'id')->whereNull('deleted_at')
             ],
             'code' => [
-                'required',
+                $required,
                 'string',
                 'max:10',
                 Rule::unique('districts', 'code')->ignore($district->id)
             ],
-            'name' => 'required|string|max:100',
+            'name' => [
+                $required,
+                'string',
+                'max:100'
+            ],
         ]);
 
         $district->update($validated);
