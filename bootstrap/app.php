@@ -4,6 +4,8 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -19,4 +21,18 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+            if (!$request->is('api/*')) {
+                return null;
+            }
+
+            $message = $e->getPrevious() instanceof ModelNotFoundException
+                ? 'Data not found.'
+                : 'Endpoint not found.';
+
+            return response()->json([
+                'message' => $message,
+            ], 404);
+        });
     })->create();
