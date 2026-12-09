@@ -73,19 +73,27 @@ class CityController extends Controller
     {
         $city = City::findOrFail($id);
 
+        $required = $request->isMethod('patch')
+            ? ['sometimes', 'required']
+            : ['required'];
+
         $validated = $request->validate([
             'province_id' => [
-                'required',
+                ...$required,
                 'integer',
                 Rule::exists('provinces', 'id')->whereNull('deleted_at')
             ],
             'code' => [
-                'required',
+                ...$required,
                 'string',
                 'max:10',
                 Rule::unique('cities', 'code')->ignore($city->id)
             ],
-            'name' => 'required|string|max:100',
+            'name' => [
+                ...$required,
+                'string',
+                'max:100'
+            ],
         ]);
 
         $city->update($validated);
