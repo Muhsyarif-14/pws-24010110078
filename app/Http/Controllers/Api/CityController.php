@@ -120,4 +120,26 @@ class CityController extends Controller
 
         return response()->noContent();
     }
+
+    /**
+     * Restore the specified resource.
+     */
+    public function restore(int $id)
+    {
+        $city = City::onlyTrashed()->findOrFail($id);
+
+        $province = $city->province()->withTrashed()->first();
+
+        if ($province && $province->trashed()) {
+            return response()->json([
+                'message' => 'Province is deleted.'
+            ], 409);
+        }
+
+        $city->restore();
+
+        return response()->json([
+            'data' => $city->load('province')
+        ]);
+    }
 }
