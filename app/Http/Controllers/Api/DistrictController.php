@@ -114,4 +114,26 @@ class DistrictController extends Controller
 
         return response()->noContent();
     }
+
+    /**
+     * Restore the specified resource.
+     */
+    public function restore(int $id)
+    {
+        $district = District::onlyTrashed()->findOrFail($id);
+
+        $city = $district->city()->withTrashed()->first();
+
+        if ($city && $city->trashed()) {
+            return response()->json([
+                'message' => 'City is deleted.'
+            ], 409);
+        }
+
+        $district->restore();
+
+        return response()->json([
+            'data' => $district->load('city')
+        ]);
+    }
 }
