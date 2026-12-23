@@ -174,5 +174,4 @@ Pengujian dilakukan menggunakan Postman dengan hasil sebagai berikut:
 |---|---|---|
 | 1 | Akses API tanpa token | 401 Unauthorized |
 | 2 | User melihat data District | 200 OK |
-| 3 | User menambahkan City | 403 Forbidden |
-| 4 | Operator men
+| 3 | User menambahkan City | 403 Forbidden
