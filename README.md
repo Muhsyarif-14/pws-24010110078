@@ -267,4 +267,8 @@ Seluruh lima mutasi berhasil dideteksi oleh pengujian otomatis.
 
 ### 6. Bukti Pengujian
 
-Bukti pengujian berupa screenshot hasil perintah `php artisan test` dengan seluruh pengujian berstatus PASS disiapkan sebagai lampiran pengumpulan Tugas 4.
+Bukti hasil pengujian otomatis menggunakan perintah `php artisan test`.
+
+![Bukti Pengujian 1](bukti-pengujian/Pengujian-1.png)
+
+![Bukti Pengujian 2](bukti-pengujian/Pengujian-2.png)Bukti pengujian berupa screenshot hasil perintah `php artisan test` dengan seluruh pengujian berstatus PASS disiapkan sebagai lampiran pengumpulan Tugas 4.
