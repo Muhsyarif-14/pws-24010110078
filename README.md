@@ -1,4 +1,4 @@
-# Tugas 1, 2, dan 3 Pemrograman Web Service
+# Tugas 1, 2, 3, dan 4 Pemrograman Web Service
 ## REST API Wilayah: Province, City, dan District
 
 ### Identitas Mahasiswa
@@ -175,3 +175,96 @@ Pengujian dilakukan menggunakan Postman dengan hasil sebagai berikut:
 | 1 | Akses API tanpa token | 401 Unauthorized |
 | 2 | User melihat data District | 200 OK |
 | 3 | User menambahkan City | 403 Forbidden
+
+
+ 
+
+## Tugas 4 – Audit Log, Dokumentasi, dan Pengujian Otomatis
+
+### 1. Audit Log
+
+Audit Log digunakan untuk mencatat aktivitas perubahan data pada Province, City, dan District.
+
+Aktivitas yang dicatat meliputi:
+
+- **Created:** pencatatan ketika data baru dibuat.
+- **Updated:** pencatatan ketika data diperbarui.
+- **Deleted:** pencatatan ketika data dihapus.
+- **Restored:** pencatatan ketika data dipulihkan.
+
+Audit Log disimpan dalam format JSON melalui channel `audit` dengan konfigurasi daily logging.
+
+Informasi yang dicatat meliputi:
+- `user_id`: ID pengguna yang melakukan aktivitas.
+- `id`: ID data yang mengalami perubahan.
+- `changes`: daftar perubahan nilai lama dan nilai baru.
+
+Kolom sistem seperti `id`, `created_at`, `updated_at`, dan `deleted_at` tidak dimasukkan ke dalam detail perubahan.
+
+### 2. Contoh Hasil Audit Log
+
+Berikut contoh pencatatan aktivitas pembaruan City yang diperoleh dari pengujian:
+
+```json
+{
+    "message": "city.updated",
+    "context": {
+        "user_id": 1,
+        "id": 1,
+        "changes": {
+            "name": {
+                "old": "Nama Kota Lama",
+                "new": "Nama Kota Baru"
+            }
+        }
+    }
+}
+```
+
+### 3. Dokumentasi API dengan Scramble
+
+Dokumentasi API dibuat menggunakan Laravel Scramble dengan format OpenAPI.
+
+Dokumentasi dapat diakses melalui:
+
+`http://127.0.0.1:8000/docs/api`
+
+File spesifikasi OpenAPI hasil ekspor tersedia pada `api.json` di folder utama proyek.
+
+### 4. Pengujian Otomatis API
+
+Pengujian otomatis dilakukan menggunakan Pest pada Laravel.
+
+Perintah untuk menjalankan seluruh pengujian:
+
+```bash
+php artisan test
+```
+
+Hasil pengujian terakhir:
+
+| Keterangan | Hasil |
+|---|---:|
+| Total pengujian | 43 |
+| Berhasil | 43 |
+| Gagal | 0 |
+| Assertions | 110 |
+| Status | PASS |
+
+### 5. Mutation Testing
+
+Mutation Testing dilakukan untuk memastikan pengujian otomatis dapat mendeteksi kesalahan pada sistem.
+
+| Mutasi | Perubahan yang Diuji | Hasil |
+|---|---|---|
+| M1 | Penghapusan middleware `can:manage-regions` | Killed |
+| M2 | Penghapusan middleware `can:restore-regions` | Killed |
+| M3 | Perubahan HTTP 409 menjadi 400 | Killed |
+| M4 | Penghapusan middleware `auth:api` | Killed |
+| M5 | Perubahan channel audit menjadi null | Killed |
+
+Seluruh lima mutasi berhasil dideteksi oleh pengujian otomatis.
+
+### 6. Bukti Pengujian
+
+Bukti pengujian berupa screenshot hasil perintah `php artisan test` dengan seluruh pengujian berstatus PASS disiapkan sebagai lampiran pengumpulan Tugas 4.

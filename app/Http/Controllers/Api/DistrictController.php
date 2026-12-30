@@ -7,12 +7,23 @@ use App\Models\District;
 use App\Models\City;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Dedoc\Scramble\Attributes\QueryParameter;
+use Dedoc\Scramble\Attributes\Response;
 
 class DistrictController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Menampilkan seluruh data kecamatan.
+     *
+     * Dapat diakses oleh semua pengguna yang sudah login
+     * (Admin, Operator, dan User).
      */
+    #[QueryParameter(
+        'page',
+        description: 'Nomor halaman data kecamatan yang ingin ditampilkan.',
+        type: 'int',
+        default: 1
+    )]
     public function index()
     {
         return District::with('city')
@@ -21,8 +32,17 @@ class DistrictController extends Controller
     }
 
     /**
-     * Display districts by city.
+     * Menampilkan daftar kecamatan berdasarkan kota/kabupaten.
+     *
+     * Dapat diakses oleh semua pengguna yang sudah login
+     * (Admin, Operator, dan User).
      */
+    #[QueryParameter(
+        'page',
+        description: 'Nomor halaman data kecamatan yang ingin ditampilkan.',
+        type: 'int',
+        default: 1
+    )]
     public function byCity(string $city)
     {
         $city = City::findOrFail($city);
@@ -33,7 +53,9 @@ class DistrictController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Menambahkan data kecamatan baru.
+     *
+     * Hanya dapat dilakukan oleh Admin dan Operator.
      */
     public function store(Request $request)
     {
@@ -55,7 +77,10 @@ class DistrictController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Menampilkan detail kecamatan berdasarkan ID.
+     *
+     * Dapat diakses oleh semua pengguna yang sudah login
+     * (Admin, Operator, dan User).
      */
     public function show(string $id)
     {
@@ -67,7 +92,9 @@ class DistrictController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Memperbarui data kecamatan berdasarkan ID.
+     *
+     * Hanya dapat dilakukan oleh Admin dan Operator.
      */
     public function update(Request $request, string $id)
     {
@@ -104,7 +131,9 @@ class DistrictController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Menghapus data kecamatan berdasarkan ID.
+     *
+     * Hanya dapat dilakukan oleh Admin dan Operator.
      */
     public function destroy(string $id)
     {
@@ -116,8 +145,13 @@ class DistrictController extends Controller
     }
 
     /**
-     * Restore the specified resource.
+     * Memulihkan data kecamatan yang telah dihapus.
+     *
+     * Hanya dapat dilakukan oleh Admin.
+     * Pemulihan ditolak dengan HTTP 409 jika kota induk masih terhapus.
      */
+    #[Response(404, 'Data kecamatan yang dihapus tidak ditemukan.')]
+    #[Response(409, 'Pemulihan ditolak karena kota/kabupaten induk masih terhapus.')]
     public function restore(int $id)
     {
         $district = District::onlyTrashed()->findOrFail($id);

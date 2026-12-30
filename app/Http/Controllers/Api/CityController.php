@@ -7,12 +7,23 @@ use App\Models\City;
 use App\Models\Province;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Dedoc\Scramble\Attributes\QueryParameter;
+use Dedoc\Scramble\Attributes\Response;
 
 class CityController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Menampilkan seluruh data kota/kabupaten.
+     *
+     * Dapat diakses oleh semua pengguna yang sudah login
+     * (Admin, Operator, dan User).
      */
+    #[QueryParameter(
+        'page',
+        description: 'Nomor halaman data kota/kabupaten yang ingin ditampilkan.',
+        type: 'int',
+        default: 1
+    )]
     public function index()
     {
         return City::with('province')
@@ -21,8 +32,17 @@ class CityController extends Controller
     }
 
     /**
-     * Display cities by province.
+     * Menampilkan daftar kota/kabupaten berdasarkan provinsi.
+     *
+     * Dapat diakses oleh semua pengguna yang sudah login
+     * (Admin, Operator, dan User).
      */
+    #[QueryParameter(
+        'page',
+        description: 'Nomor halaman data kota/kabupaten yang ingin ditampilkan.',
+        type: 'int',
+        default: 1
+    )]
     public function byProvince(string $province)
     {
         $province = Province::findOrFail($province);
@@ -33,7 +53,9 @@ class CityController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Menambahkan data kota/kabupaten baru.
+     *
+     * Hanya dapat dilakukan oleh Admin dan Operator.
      */
     public function store(Request $request)
     {
@@ -55,7 +77,10 @@ class CityController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Menampilkan detail kota/kabupaten berdasarkan ID.
+     *
+     * Dapat diakses oleh semua pengguna yang sudah login
+     * (Admin, Operator, dan User).
      */
     public function show(string $id)
     {
@@ -67,7 +92,9 @@ class CityController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Memperbarui data kota/kabupaten berdasarkan ID.
+     *
+     * Hanya dapat dilakukan oleh Admin dan Operator.
      */
     public function update(Request $request, string $id)
     {
@@ -104,8 +131,12 @@ class CityController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Menghapus data kota/kabupaten berdasarkan ID.
+     *
+     * Hanya dapat dilakukan oleh Admin dan Operator.
+     * Penghapusan ditolak dengan HTTP 409 jika kota masih memiliki kecamatan.
      */
+    #[Response(409, 'Penghapusan ditolak karena kota/kabupaten masih memiliki kecamatan.')]
     public function destroy(string $id)
     {
         $city = City::findOrFail($id);
@@ -122,8 +153,13 @@ class CityController extends Controller
     }
 
     /**
-     * Restore the specified resource.
+     * Memulihkan data kota/kabupaten yang telah dihapus.
+     *
+     * Hanya dapat dilakukan oleh Admin.
+     * Pemulihan ditolak dengan HTTP 409 jika provinsi induk masih terhapus.
      */
+    #[Response(404, 'Data kota/kabupaten yang dihapus tidak ditemukan.')]
+    #[Response(409, 'Pemulihan ditolak karena provinsi induk masih terhapus.')]
     public function restore(int $id)
     {
         $city = City::onlyTrashed()->findOrFail($id);
